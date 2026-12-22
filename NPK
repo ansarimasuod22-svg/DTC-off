@@ -1,0 +1,30 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Setup Android files & app name
+        run: |
+          if [ ! -d "android" ]; then flutter create --platforms=android --project-name dtc_off .; fi
+          sed -i 's/android:label="[^"]*"/android:label="DTC OFF"/' android/app/src/main/AndroidManifest.xml || true
+          sed -i -E 's/compileSdk\s*=\s*[^[:space:]]+/compileSdk = 36/g; s/compileSdkVersion[[:space:]]+[^[:space:]]+/compileSdkVersion 36/g; s/targetSdk\s*=\s*[^[:space:]]+/targetSdk = 36/g; s/targetSdkVersion[[:space:]]+[^[:space:]]+/targetSdkVersion 36/g' android/app/build.gradle.kts android/app/build.gradle 2>/dev/null || true
+      - run: flutter pub get
+      - run: flutter build apk --release --no-tree-shake-icons
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DTC-OFF-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
