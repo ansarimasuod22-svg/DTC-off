@@ -1,4 +1,15 @@
-- uses: actions/checkout@v4
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
@@ -26,4 +37,3 @@
         with:
           name: DTC-OFF-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-
